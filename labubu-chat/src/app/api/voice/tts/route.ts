@@ -81,20 +81,20 @@ export async function POST(req: NextRequest) {
     // If all Vapi voices failed, fall back to browser synthesis
     console.error('All Vapi TTS attempts failed, falling back to browser synthesis');
       
-      // Fallback to browser speech synthesis with cute settings
+      // Fallback to browser speech synthesis with cute anime voice settings
       const utterance = {
         text: text,
-        rate: 0.7, // Slower for baby-like speech
-        pitch: 1.6, // Higher pitch for cute voice
+        rate: 0.8, // Slightly faster for more energetic anime voice
+        pitch: 1.8, // Even higher pitch for more anime-like voice
         volume: 1,
-        voice: 'nova' // Target voice name
+        voice: 'lily' // Target Lily voice first
       };
 
     // Return fallback configuration
     return NextResponse.json(
       { 
         utterance: utterance,
-        voice: 'Browser Speech Synthesis (Cute Fallback)',
+        voice: 'Browser Speech Synthesis (Lily Anime Voice)',
         provider: 'browser',
         success: true,
         fallback: true

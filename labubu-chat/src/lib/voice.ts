@@ -244,19 +244,21 @@ class VoiceManager {
       const utterance = new SpeechSynthesisUtterance(text);
       
       // Use provided config or default cute settings
-      utterance.rate = utteranceConfig?.rate || 0.7; // Slower for baby-like speech
-      utterance.pitch = utteranceConfig?.pitch || 1.6; // Higher pitch for cute voice
+      utterance.rate = utteranceConfig?.rate || 0.8; // Slightly faster for more energetic anime voice
+      utterance.pitch = utteranceConfig?.pitch || 1.8; // Even higher pitch for more anime-like voice
       utterance.volume = utteranceConfig?.volume || 1;
       
       // Wait for voices to load
       const voices = speechSynthesis.getVoices();
+      console.log('Available voices:', voices.map(v => v.name));
+      
       let cuteVoice = voices.find(voice => 
-        voice.name.toLowerCase().includes('samantha') || // macOS cute voice
-        voice.name.toLowerCase().includes('zira') || // Windows cute voice
-        voice.name.toLowerCase().includes('lily') || // Try Lily voice
+        voice.name.toLowerCase().includes('lily') || // Try Lily voice first
         voice.name.toLowerCase().includes('nova') || // Try Nova voice
         voice.name.toLowerCase().includes('allie') || // Try Allie voice
         voice.name.toLowerCase().includes('shimmer') || // Try Shimmer voice
+        voice.name.toLowerCase().includes('samantha') || // macOS cute voice
+        voice.name.toLowerCase().includes('zira') || // Windows cute voice
         voice.name.toLowerCase().includes('female') || 
         voice.name.toLowerCase().includes('woman') ||
         voice.name.toLowerCase().includes('girl') ||
@@ -271,17 +273,17 @@ class VoiceManager {
             const loadedVoices = speechSynthesis.getVoices();
             if (loadedVoices.length > 0) {
               cuteVoice = loadedVoices.find(voice => 
-                voice.name.toLowerCase().includes('samantha') ||
-                voice.name.toLowerCase().includes('zira') ||
-                voice.name.toLowerCase().includes('lily') ||
-                voice.name.toLowerCase().includes('nova') ||
-                voice.name.toLowerCase().includes('allie') ||
-                voice.name.toLowerCase().includes('shimmer') ||
+                voice.name.toLowerCase().includes('lily') || // Try Lily voice first
+                voice.name.toLowerCase().includes('nova') || // Try Nova voice
+                voice.name.toLowerCase().includes('allie') || // Try Allie voice
+                voice.name.toLowerCase().includes('shimmer') || // Try Shimmer voice
+                voice.name.toLowerCase().includes('samantha') || // macOS cute voice
+                voice.name.toLowerCase().includes('zira') || // Windows cute voice
                 voice.name.toLowerCase().includes('female') || 
                 voice.name.toLowerCase().includes('woman') ||
                 voice.name.toLowerCase().includes('girl') ||
-                voice.name.toLowerCase().includes('baby') ||
-                voice.name.toLowerCase().includes('child')
+                voice.name.toLowerCase().includes('baby') || // Try baby voice
+                voice.name.toLowerCase().includes('child') // Try child voice
               );
               resolve(true);
             } else {

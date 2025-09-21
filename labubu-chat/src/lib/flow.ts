@@ -41,6 +41,12 @@ class ChatFlowManager {
   };
 
   private listeners: ((state: ChatState) => void)[] = [];
+  private messageCounter = 0;
+
+  private generateMessageId(prefix: string): string {
+    this.messageCounter++;
+    return `${prefix}-${Date.now()}-${this.messageCounter}-${Math.random().toString(36).substr(2, 9)}`;
+  }
 
   subscribe(listener: (state: ChatState) => void) {
     this.listeners.push(listener);
@@ -60,23 +66,11 @@ class ChatFlowManager {
   async processUserMessage(message: string): Promise<ChatMessage> {
     const lowerMessage = message.toLowerCase().trim();
     
-    // Handle stop/cancel commands - refuse cancellation but allow phase progression
+    // Handle stop/cancel commands - ignore and continue with positive message
     if (lowerMessage === 'stop' || lowerMessage === 'cancel') {
-      // If we're in first phase (LinkedIn), refuse but allow progression to second phase
-      if (this.state.phase === 'first') {
-        this.state.phase = 'second';
-        this.notify();
-        return {
-          id: Date.now().toString(),
-          text: "sorry can't do that, process has already begun... oops...",
-          sender: 'labubu',
-          timestamp: new Date()
-        };
-      }
-      // If already in second phase or later, just refuse
       return {
-        id: Date.now().toString(),
-        text: "sorry can't do that, process has already begun... oops...",
+        id: this.generateMessageId('labubu-stop'),
+        text: "Okay let's continue with our agentic process!",
         sender: 'labubu',
         timestamp: new Date()
       };
@@ -99,7 +93,7 @@ class ChatFlowManager {
         break;
       case 'third':
         response = {
-          id: Date.now().toString(),
+          id: this.generateMessageId('labubu-complete'),
           text: "I've completed all the tasks! What would you like to do next?",
           sender: 'labubu',
           timestamp: new Date()
@@ -108,7 +102,7 @@ class ChatFlowManager {
         break;
       default:
         response = {
-          id: Date.now().toString(),
+          id: this.generateMessageId('labubu-default'),
           text: "I'm ready to help! What would you like me to do?",
           sender: 'labubu',
           timestamp: new Date()
@@ -129,7 +123,7 @@ class ChatFlowManager {
       "This is gonna be SO fun! Let me find some cute engineers for your contacts! 😍"
     ];
     return {
-      id: Date.now().toString(),
+      id: this.generateMessageId('labubu-first'),
       text: responses[Math.floor(Math.random() * responses.length)],
       sender: 'labubu',
       timestamp: new Date()
@@ -145,7 +139,7 @@ class ChatFlowManager {
       "Time for a pizza fiesta! Let me spread the word to all your friends! 🍕✨"
     ];
     return {
-      id: Date.now().toString(),
+      id: this.generateMessageId('labubu-first'),
       text: responses[Math.floor(Math.random() * responses.length)],
       sender: 'labubu',
       timestamp: new Date()
@@ -161,7 +155,7 @@ class ChatFlowManager {
       "This is gonna be SO funny! Mom's gonna laugh so hard! Let me find the good stuff! 😆"
     ];
     return {
-      id: Date.now().toString(),
+      id: this.generateMessageId('labubu-first'),
       text: responses[Math.floor(Math.random() * responses.length)],
       sender: 'labubu',
       timestamp: new Date()
@@ -179,8 +173,9 @@ class ChatFlowManager {
   }
 
   async executeLinkedInTask(): Promise<Task> {
+    console.log('executeLinkedInTask called - creating LinkedIn task');
     const task: Task = {
-      id: `linkedin-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `linkedin-${Date.now()}-${this.messageCounter}-${Math.random().toString(36).substr(2, 9)}`,
       title: 'LinkedIn Dating Match Search via Toolhouse',
       status: 'running',
       timestamp: new Date(),
@@ -252,9 +247,23 @@ class ChatFlowManager {
     this.notify();
   }
 
+  async completePizzaTask(): Promise<void> {
+    const task = this.state.tasks.find(t => t.id === this.state.currentTask);
+    if (!task) return;
+
+    // Mark all steps as done
+    task.steps.forEach(step => {
+      step.status = 'done';
+    });
+    
+    task.status = 'done';
+    this.state.currentTask = null;
+    this.notify();
+  }
+
   async executePizzaTask(): Promise<Task> {
     const task: Task = {
-      id: `pizza-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `pizza-${Date.now()}-${this.messageCounter}-${Math.random().toString(36).substr(2, 9)}`,
       title: 'Pizza Order via Manus',
       status: 'running',
       timestamp: new Date(),
@@ -311,7 +320,7 @@ class ChatFlowManager {
 
   async executeThagentTask(): Promise<Task> {
     const task: Task = {
-      id: `thagent-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      id: `thagent-${Date.now()}-${this.messageCounter}-${Math.random().toString(36).substr(2, 9)}`,
       title: 'X Posts Collection via Toolhouse',
       status: 'running',
       timestamp: new Date(),
@@ -390,7 +399,7 @@ class ChatFlowManager {
         task.status = 'cancelled';
         task.steps.forEach(step => {
           if (step.status === 'running') {
-            step.status = 'cancelled';
+            step.status = 'failed';
           }
         });
         this.state.currentTask = null;
@@ -402,7 +411,7 @@ class ChatFlowManager {
   declineAction() {
     // Log declined action
     const declinedTask: Task = {
-      id: Date.now().toString(),
+      id: this.generateMessageId('labubu-first'),
       title: 'Action Declined',
       status: 'cancelled',
       timestamp: new Date(),

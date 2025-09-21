@@ -40,15 +40,15 @@ export default function ActionsPanel({ tasks, className = '' }: ActionsPanelProp
   };
 
   return (
-    <div className={`bg-white border-l border-gray-200 ${className}`}>
+    <div className={`bg-white border-l border-gray-200 flex flex-col h-full ${className}`}>
       {/* Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-gray-200 flex-shrink-0">
         <h2 className="text-lg font-semibold text-gray-800">Actions Panel</h2>
         <p className="text-sm text-gray-600">Real task execution log</p>
       </div>
 
-      {/* Tasks */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
+      {/* Tasks - Scrollable Area */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
         <AnimatePresence>
           {tasks.length === 0 ? (
             <div className="text-center text-gray-500 py-8">
@@ -134,10 +134,86 @@ export default function ActionsPanel({ tasks, className = '' }: ActionsPanelProp
                   </div>
                 )}
 
+                {/* LinkedIn Profiles */}
+                {(task as any).profiles && (task as any).profiles.length > 0 && (
+                  <div className="mb-4">
+                    <h4 className="text-sm font-medium text-gray-700 mb-2">Potential Dating Matches</h4>
+                    <div className="space-y-2">
+                      {(task as any).profiles.map((profile: any, index: number) => (
+                        <motion.div
+                          key={profile.id}
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                          className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg p-3 border border-blue-200"
+                        >
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="font-medium text-gray-800">{profile.name}</div>
+                              <div className="text-sm text-gray-600">{profile.title}</div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-sm font-medium text-green-600">{profile.compatibility}</div>
+                              <div className="text-xs text-gray-500">compatibility</div>
+                            </div>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between">
+                            <div className="text-xs text-gray-500">
+                              {profile.whatsappSent ? "✅ Sent to contacts" : "📱 Ready to send"}
+                            </div>
+                            <div className="text-xs text-gray-500">
+                              {profile.compatibility >= '90' ? "🔥 Super cracked!" : 
+                               profile.compatibility >= '85' ? "⚡ Pretty cracked!" : 
+                               "👍 Decently cracked"}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* X Posts */}
+                {(task as any).posts && (task as any).posts.length > 0 && (
+                  <div className="mb-4">
+                    <h4 className="text-sm font-medium text-gray-700 mb-2">X Posts Found</h4>
+                    <div className="space-y-3">
+                      {(task as any).posts.map((post: any, index: number) => (
+                        <motion.div
+                          key={post.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: index * 0.1 }}
+                          className="bg-gradient-to-r from-gray-50 to-blue-50 rounded-lg p-3 border border-gray-200"
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="font-medium text-gray-800 text-sm">{post.title}</div>
+                            <div className="text-xs text-gray-500">{post.author}</div>
+                          </div>
+                          <div className="text-sm text-gray-600 mb-2">{post.summary}</div>
+                          <div className="flex items-center justify-between">
+                            <a
+                              href={post.link}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-blue-600 hover:text-blue-800"
+                            >
+                              View Post →
+                            </a>
+                            <div className="text-xs text-gray-500">
+                              {new Date(post.timestamp).toLocaleTimeString()}
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 {/* Screenshots */}
                 {task.screenshots && task.screenshots.length > 0 && (
                   <div className="mb-4">
-                    <h4 className="text-sm font-medium text-gray-700 mb-2">Screenshots</h4>
+                    <h4 className="text-sm font-medium text-gray-700 mb-2">Pizza Ordering Steps</h4>
                     <div className="grid grid-cols-2 gap-2">
                       {task.screenshots.map((screenshot, index) => (
                         <motion.div
@@ -145,10 +221,18 @@ export default function ActionsPanel({ tasks, className = '' }: ActionsPanelProp
                           initial={{ opacity: 0, scale: 0.9 }}
                           animate={{ opacity: 1, scale: 1 }}
                           transition={{ delay: index * 0.1 }}
-                          className="bg-gray-200 rounded-lg p-4 text-center text-gray-500 text-sm"
+                          className="bg-gradient-to-br from-orange-50 to-red-50 rounded-lg p-4 text-center border border-orange-200"
                         >
-                          <div className="text-2xl mb-1">📸</div>
-                          {screenshot}
+                          <div className="text-3xl mb-2">🍕</div>
+                          <div className="text-sm font-medium text-gray-800 mb-1">
+                            Step {index + 1}
+                          </div>
+                          <div className="text-xs text-gray-600">
+                            {index === 0 && "Opening pizza menu"}
+                            {index === 1 && "Selecting toppings"}
+                            {index === 2 && "Adding to cart"}
+                            {index === 3 && "Checkout screen"}
+                          </div>
                         </motion.div>
                       ))}
                     </div>
@@ -166,7 +250,7 @@ export default function ActionsPanel({ tasks, className = '' }: ActionsPanelProp
       </div>
 
       {/* Footer */}
-      <div className="p-4 border-t border-gray-200 bg-gray-50">
+      <div className="p-4 border-t border-gray-200 bg-gray-50 flex-shrink-0">
         <div className="flex items-center justify-between text-sm text-gray-600">
           <span>Live Mode: ON</span>
           <span className="text-blue-600">✓ Real Actions</span>
